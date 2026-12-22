@@ -123,7 +123,7 @@ export default function Home() {
           </div>
 
           <Link
-            href="#features"
+            href="/dashboard"
             className="hidden items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-100 transition hover:bg-blue-700 md:flex"
           >
             Explore Workspace
