@@ -1,483 +1,253 @@
+"use client";
 
 import Link from "next/link";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import {
-  ArrowRight,
-  BookOpenCheck,
-  FolderKanban,
-  GitBranch,
-  FileText,
-  Code2,
-  Bug,
-  TestTube2,
-  Database,
-  FolderOpen,
-  ChartNoAxesCombined,
-  CheckCircle2,
-  Layers3,
-  Clock3,
-  ShieldCheck,
-  Sparkles,
-  Menu,
+  BookOpenCheck, Bug, CheckCircle2, ChevronDown, Code2, Database, FileText,
+  FolderKanban, FolderOpen, GitBranch, Menu, TestTube2, X, type LucideIcon,
 } from "lucide-react";
 
-const features = [
-  {
-    icon: GitBranch,
-    title: "Development Methodology",
-    description:
-      "Organize your project using RAD, Agile, Waterfall, or your own methodology.",
-  },
-  {
-    icon: FileText,
-    title: "Documentation",
-    description:
-      "Document every development phase with structured and downloadable reports.",
-  },
-  {
-    icon: FolderKanban,
-    title: "Tasks & Milestones",
-    description:
-      "Plan your work, manage tasks, and monitor project milestones.",
-  },
-  {
-    icon: Code2,
-    title: "Code Notes",
-    description:
-      "Save code snippets, technical explanations, and implementation notes.",
-  },
-  {
-    icon: Bug,
-    title: "Bug Tracker",
-    description:
-      "Record issues, understand their causes, and document solutions.",
-  },
-  {
-    icon: TestTube2,
-    title: "Testing & QA",
-    description:
-      "Manage test scenarios, test cases, and testing results.",
-  },
-  {
-    icon: Database,
-    title: "Database Notes",
-    description:
-      "Keep database structures, relationships, and schema changes organized.",
-  },
-  {
-    icon: FolderOpen,
-    title: "Project Files",
-    description:
-      "Keep all your project references, diagrams, and supporting files together.",
-  },
+const nav = [
+  ["Features", "#features"],
+  ["Methodology", "#method"],
+  ["How It Works", "#workflow"],
+  ["FAQ", "#faq"],
 ];
 
-const benefits = [
-  {
-    icon: Layers3,
-    title: "Everything in One Place",
-    description: "Keep your entire project organized in one workspace.",
-  },
-  {
-    icon: Clock3,
-    title: "Track Every Progress",
-    description: "Know what you have done and what needs to be completed.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Private Workspace",
-    description: "Your personal project documentation stays protected.",
-  },
+// Lapisan menara 3D di hero (dari bawah ke atas)
+const layers: { name: string; note: string; icon: LucideIcon; color: string }[] = [
+  { name: "Requirements", note: "User needs, scope, and use cases.", icon: FileText, color: "from-indigo-700 to-indigo-500" },
+  { name: "Design", note: "Diagrams, database schema, and interfaces.", icon: Database, color: "from-blue-700 to-blue-500" },
+  { name: "Development", note: "Code notes and technical decisions.", icon: Code2, color: "from-sky-600 to-sky-400" },
+  { name: "Testing", note: "Test cases, results, and bug fixes.", icon: TestTube2, color: "from-cyan-500 to-teal-300" },
 ];
+
+const features: [LucideIcon, string, string, string?][] = [
+  [GitBranch, "Development Methodology", "Organize your project using RAD, Agile, Waterfall, or your own methodology.", "lg:col-span-2"],
+  [FileText, "Documentation", "Document every phase with structured, downloadable reports."],
+  [FolderKanban, "Tasks & Milestones", "Plan your work, manage tasks, and monitor milestones."],
+  [Code2, "Code Notes", "Save snippets, explanations, and implementation notes."],
+  [Bug, "Bug Tracker", "Record issues, their causes, and their solutions."],
+  [TestTube2, "Testing & QA", "Manage test scenarios, test cases, and results.", "lg:col-span-2"],
+  [Database, "Database Notes", "Keep structures, relationships, and schema changes organized.", "lg:col-span-2"],
+  [FolderOpen, "Project Files", "Keep references, diagrams, and supporting files together.", "lg:col-span-2"],
+];
+
+const methods: Record<string, { text: string; phases: string[] }> = {
+  RAD: { text: "Build prototypes quickly and refine them with user feedback.", phases: ["Requirements Planning", "User Design", "Construction", "Cutover"] },
+  Agile: { text: "Deliver in short iterations and adapt as requirements change.", phases: ["Backlog", "Sprint Planning", "Build & Test", "Review"] },
+  Waterfall: { text: "Finish each phase before moving to the next one.", phases: ["Analysis", "Design", "Implementation", "Testing"] },
+};
+
+const steps = [
+  ["Create your project", "Define its identity, objectives, and development methodology."],
+  ["Document every phase", "Record requirements, designs, implementation, testing, and decisions."],
+  ["Track and export", "Monitor progress and generate project documentation as PDF."],
+];
+
+const faqs = [
+  ["Which methodologies can I use?", "RAD, Agile, Waterfall, or your own custom phases."],
+  ["Can I manage more than one project?", "Yes. Each project keeps its own documents, tasks, and notes."],
+  ["Can I export my documentation?", "Yes, your documentation can be generated as a PDF."],
+];
+
+// Kartu yang miring mengikuti kursor
+function Tilt({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const move = (e: MouseEvent<HTMLDivElement>) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.transform = `perspective(900px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg) translateY(-4px)`;
+  };
+  return (
+    <div
+      onMouseMove={move}
+      onMouseLeave={(e) => (e.currentTarget.style.transform = "")}
+      className={`transition-transform duration-200 [transform-style:preserve-3d] ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Heading({ title, text, light = false }: { title: string; text: string; light?: boolean }) {
+  return (
+    <div className="mb-14 max-w-2xl">
+      <h2 className={`text-3xl font-extrabold tracking-tight md:text-5xl ${light ? "text-white" : "text-slate-950"}`}>{title}</h2>
+      <p className={`mt-4 leading-8 ${light ? "text-blue-200" : "text-slate-600"}`}>{text}</p>
+    </div>
+  );
+}
+
+const wrap = "mx-auto max-w-7xl px-6 lg:px-10";
+const button = "inline-block rounded-xl px-7 py-4 text-sm font-bold transition active:translate-y-1 active:shadow-none";
 
 export default function Home() {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(3);
+  const [method, setMethod] = useState("RAD");
+  const [faq, setFaq] = useState<number | null>(0);
+
   return (
-    <main className="min-h-screen overflow-hidden bg-white text-slate-800">
-      {/* NAVBAR */}
-      <nav className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-10">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-200">
-              <BookOpenCheck size={23} className="text-white" />
-            </div>
-
-            <div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900">
-                TA Notes
-              </h1>
-              <p className="text-[10px] font-semibold tracking-[2px] text-slate-400">
-                PROJECT WORKSPACE
-              </p>
-            </div>
+    <main className="min-h-screen overflow-x-clip bg-white text-slate-800">
+      <nav className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+        <div className={`${wrap} flex h-20 items-center justify-between`}>
+          <Link href="/" className="flex items-center gap-3 text-xl font-extrabold text-slate-950">
+            <span className="rounded-xl bg-blue-600 p-2.5 text-white shadow-[0_5px_0_#1e3a8a]"><BookOpenCheck size={22} /></span>
+            TA Notes
           </Link>
-
-          <div className="hidden items-center gap-9 md:flex">
-            <Link href="#features" className="text-sm font-medium text-slate-600 hover:text-blue-600">
-              Features
-            </Link>
-            <Link href="#workflow" className="text-sm font-medium text-slate-600 hover:text-blue-600">
-              How It Works
-            </Link>
-            <Link href="#about" className="text-sm font-medium text-slate-600 hover:text-blue-600">
-              About
+          <div className="hidden items-center gap-8 md:flex">
+            {nav.map(([label, href]) => (
+              <a key={href} href={href} className="text-sm font-semibold text-slate-600 hover:text-blue-600">{label}</a>
+            ))}
+            <Link href="/dashboard" className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-[0_5px_0_#1e3a8a] active:translate-y-1 active:shadow-none">
+              Open Workspace
             </Link>
           </div>
-
-          <Link
-            href="/dashboard"
-            className="hidden items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-100 transition hover:bg-blue-700 md:flex"
-          >
-            Explore Workspace
-            <ArrowRight size={16} />
-          </Link>
-
-          <button
-            aria-label="Navigation menu"
-            className="rounded-lg border border-slate-200 p-2 md:hidden"
-          >
-            <Menu size={22} />
+          <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="rounded-lg border border-slate-200 p-2 md:hidden">
+            {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
+        {open && (
+          <div className="flex flex-col gap-4 border-t border-slate-100 bg-white px-6 py-5 md:hidden">
+            {[...nav, ["Open Workspace", "/dashboard"]].map(([label, href]) => (
+              <Link key={href} href={href} onClick={() => setOpen(false)} className="font-semibold">{label}</Link>
+            ))}
+          </div>
+        )}
       </nav>
 
-      {/* HERO SECTION */}
-      <section className="relative">
-        <div className="absolute -right-40 -top-32 h-[500px] w-[500px] rounded-full bg-blue-50 blur-3xl" />
-        <div className="absolute -left-40 top-60 h-80 w-80 rounded-full bg-sky-50 blur-3xl" />
-
-        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-6 py-24 lg:grid-cols-2 lg:px-10 lg:py-32">
+      {/* HERO */}
+      <section className="bg-[radial-gradient(ellipse_at_top_right,#dbeafe,transparent_60%)]">
+        <div className={`${wrap} grid items-center gap-12 py-20 lg:grid-cols-2 lg:py-28`}>
           <div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-4 py-2">
-              <Sparkles size={15} className="text-blue-600" />
-              <span className="text-xs font-bold tracking-wide text-blue-700">
-                YOUR PERSONAL PROJECT DOCUMENTATION SPACE
-              </span>
-            </div>
-
-            <h2 className="max-w-2xl text-5xl font-bold leading-[1.15] tracking-tight text-slate-900 lg:text-6xl">
-              Every Project Has a Story.
-              <span className="mt-2 block text-blue-600">
-                Document Every Step.
-              </span>
-            </h2>
-
-            <p className="mt-7 max-w-xl text-base leading-8 text-slate-500">
-              Manage your methodologies, document your development process,
-              track your progress, and preserve every technical decision
-              in one organized workspace.
+            <h1 className="text-5xl font-extrabold leading-[1.08] tracking-tight text-slate-950 lg:text-7xl">
+              Every project has a story. Document every step.
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
+              Manage your methodology, track progress, and keep every technical decision in one organized workspace.
             </p>
-
             <div className="mt-9 flex flex-wrap gap-4">
-              <Link
-                href="#features"
-                className="flex items-center gap-3 rounded-xl bg-blue-600 px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-blue-200 transition hover:-translate-y-1 hover:bg-blue-700"
-              >
-                Explore Features
-                <ArrowRight size={18} />
-              </Link>
-
-              <Link
-                href="#workflow"
-                className="rounded-xl border border-slate-200 bg-white px-7 py-4 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
-              >
-                How It Works
-              </Link>
-            </div>
-
-            <div className="mt-12 flex flex-wrap gap-7">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="text-blue-600" />
-                <span className="text-xs font-medium text-slate-500">
-                  Multi-project
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="text-blue-600" />
-                <span className="text-xs font-medium text-slate-500">
-                  Private workspace
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="text-blue-600" />
-                <span className="text-xs font-medium text-slate-500">
-                  PDF documentation
-                </span>
-              </div>
+              <Link href="/dashboard" className={`${button} bg-blue-600 text-white shadow-[0_6px_0_#1e3a8a]`}>Open Workspace</Link>
+              <a href="#features" className={`${button} border border-slate-200 bg-white shadow-[0_6px_0_#cbd5e1]`}>Explore Features</a>
             </div>
           </div>
 
-          {/* HERO PREVIEW */}
-          <div className="relative">
-            <div className="absolute -right-5 -top-5 h-full w-full rounded-3xl bg-blue-100/70" />
-
-            <div className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl shadow-blue-100/70">
-              <div className="mb-6 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-blue-100 p-2.5">
-                    <FolderKanban className="text-blue-600" size={22} />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-800">
-                      Project Overview
-                    </h3>
-                    <p className="text-xs text-slate-400">
-                      Your workspace at a glance
-                    </p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-600">
-                  Active
-                </span>
-              </div>
-
-              <div className="rounded-xl bg-blue-50 p-5">
-                <p className="text-xs font-semibold text-blue-600">
-                  CURRENT PROJECT
-                </p>
-                <h3 className="mt-2 text-2xl font-bold text-slate-900">
-                  Requify
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  AI-Based Requirement Analysis
-                </p>
-                <div className="mt-5 flex items-center gap-2">
-                  <GitBranch size={15} className="text-blue-600" />
-                  <span className="text-xs font-semibold text-blue-700">
-                    Rapid Application Development
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {[
-                  { label: "Documents", value: "24", icon: FileText },
-                  { label: "Completed Tasks", value: "18", icon: CheckCircle2 },
-                  { label: "Code Notes", value: "12", icon: Code2 },
-                  { label: "Open Issues", value: "03", icon: Bug },
-                ].map((item) => {
-                  const Icon = item.icon;
+          {/* Menara 3D interaktif */}
+          <div>
+            <div className="relative mx-auto h-[380px] w-full max-w-md [perspective:1100px]">
+              <div className="absolute left-1/2 top-[62%] [transform-style:preserve-3d] [transform:rotateX(58deg)_rotateZ(-42deg)]">
+                {layers.map((layer, i) => {
+                  const Icon = layer.icon;
+                  const z = i * 56 + (active === i ? 30 : 0);
                   return (
-                    <div
-                      key={item.label}
-                      className="rounded-xl border border-slate-100 p-4"
+                    <button
+                      key={layer.name}
+                      onClick={() => setActive(i)}
+                      onMouseEnter={() => setActive(i)}
+                      aria-pressed={active === i}
+                      style={{ transform: `translate3d(-50%, -50%, ${z}px)` }}
+                      className={`absolute flex h-52 w-52 flex-col justify-end rounded-3xl border border-white/50 bg-gradient-to-br p-5 text-left text-white shadow-[10px_10px_0_rgba(30,58,138,0.25)] transition-transform duration-500 sm:h-60 sm:w-60 ${layer.color}`}
                     >
-                      <Icon size={19} className="text-blue-500" />
-                      <p className="mt-3 text-2xl font-bold text-slate-800">
-                        {item.value}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-400">
-                        {item.label}
-                      </p>
-                    </div>
+                      <Icon size={34} />
+                      <span className="mt-2 text-lg font-extrabold">{layer.name}</span>
+                    </button>
                   );
                 })}
               </div>
-
-              <div className="mt-5 rounded-xl border border-slate-100 p-4">
-                <div className="mb-3 flex justify-between">
-                  <span className="text-xs font-semibold text-slate-600">
-                    Documentation Progress
-                  </span>
-                  <span className="text-xs font-bold text-blue-600">
-                    72%
-                  </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div className="h-full w-[72%] rounded-full bg-blue-600" />
-                </div>
-                <p className="mt-3 text-xs text-slate-400">
-                  Keep documenting your progress.
-                </p>
-              </div>
-
-              <p className="mt-5 text-center text-[10px] text-slate-400">
-                ILLUSTRATIVE DASHBOARD PREVIEW
-              </p>
             </div>
+            <p aria-live="polite" className="mt-4 text-center text-sm text-slate-600">
+              <strong className="text-blue-700">{layers[active].name}:</strong> {layers[active].note}
+            </p>
           </div>
         </div>
       </section>
 
       {/* FEATURES */}
-      <section id="features" className="bg-slate-50 py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-[3px] text-blue-600">
-              Everything You Need
-            </span>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
-              Your Entire Project,
-              <span className="text-blue-600"> Organized.</span>
-            </h2>
-            <p className="mt-5 leading-7 text-slate-500">
-              From the first project idea to the final deployment,
-              keep every part of your development journey documented.
-            </p>
-          </div>
-
+      <section id="features" className="scroll-mt-20 bg-slate-50 py-24">
+        <div className={wrap}>
+          <Heading title="Your entire project, organized" text="From the first idea to deployment, every part of your development journey stays documented." />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <div
-                  key={feature.title}
-                  className="group rounded-2xl border border-slate-100 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/50"
-                >
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 transition group-hover:bg-blue-600">
-                    <Icon
-                      size={23}
-                      className="text-blue-600 transition group-hover:text-white"
-                    />
-                  </div>
-                  <h3 className="text-base font-bold text-slate-800">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-7 text-slate-500">
-                    {feature.description}
-                  </p>
-                </div>
-              );
-            })}
+            {features.map(([Icon, title, text, span = ""]) => (
+              <Tilt key={title} className={`rounded-3xl border border-slate-200 bg-white p-7 hover:shadow-2xl hover:shadow-blue-200/60 ${span}`}>
+                <span className="inline-block rounded-2xl bg-blue-600 p-3 text-white shadow-[0_6px_0_#1e3a8a] [transform:translateZ(40px)]"><Icon size={24} /></span>
+                <h3 className="mt-7 text-lg font-bold text-slate-950">{title}</h3>
+                <p className="mt-2 text-sm leading-7 text-slate-600">{text}</p>
+              </Tilt>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* WORKFLOW */}
-      <section id="workflow" className="py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mx-auto mb-16 max-w-2xl text-center">
-            <span className="text-xs font-bold uppercase tracking-[3px] text-blue-600">
-              Simple Workflow
-            </span>
-            <h2 className="mt-4 text-3xl font-bold text-slate-900 md:text-4xl">
-              One Workspace.
-              <span className="text-blue-600"> Every Process.</span>
-            </h2>
-            <p className="mt-5 leading-7 text-slate-500">
-              A structured way to manage and understand your entire
-              software development process.
-            </p>
+      {/* METHODOLOGY */}
+      <section id="method" className="scroll-mt-20 bg-blue-950 py-24">
+        <div className={wrap}>
+          <Heading light title="Follow the way you build" text="Choose a methodology and see the phases you will document." />
+          <div className="flex flex-wrap gap-3">
+            {Object.keys(methods).map((key) => (
+              <button key={key} onClick={() => setMethod(key)} aria-pressed={method === key} className={`rounded-xl px-6 py-3 text-sm font-bold ${method === key ? "bg-cyan-300 text-blue-950 shadow-[0_5px_0_#0e7490]" : "bg-white/10 text-white hover:bg-white/20"}`}>
+                {key}
+              </button>
+            ))}
           </div>
-
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              {
-                number: "01",
-                title: "Create Your Project",
-                description:
-                  "Start a new project and define its identity, objectives, and development methodology.",
-                icon: FolderKanban,
-              },
-              {
-                number: "02",
-                title: "Document Every Phase",
-                description:
-                  "Record requirements, designs, implementation, testing, and every important decision.",
-                icon: BookOpenCheck,
-              },
-              {
-                number: "03",
-                title: "Track & Export",
-                description:
-                  "Monitor your progress and generate organized project documentation in PDF format.",
-                icon: ChartNoAxesCombined,
-              },
-            ].map((step) => {
-              const Icon = step.icon;
-
-              return (
-                <div key={step.number} className="relative text-center">
-                  <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50">
-                    <Icon size={29} className="text-blue-600" />
-                  </div>
-                  <span className="text-xs font-bold tracking-widest text-blue-500">
-                    STEP {step.number}
-                  </span>
-                  <h3 className="mt-3 text-lg font-bold text-slate-800">
-                    {step.title}
-                  </h3>
-                  <p className="mx-auto mt-3 max-w-xs text-sm leading-7 text-slate-500">
-                    {step.description}
-                  </p>
-                </div>
-              );
-            })}
+          <p className="mt-8 text-blue-100">{methods[method].text}</p>
+          <div className="mt-8 grid gap-5 md:grid-cols-4">
+            {methods[method].phases.map((phase, i) => (
+              <Tilt key={phase} className="rounded-2xl border border-white/15 bg-white/10 p-6 text-white shadow-[0_12px_0_rgba(0,0,0,0.3)]">
+                <span className="text-4xl font-extrabold text-cyan-300">{i + 1}</span>
+                <h3 className="mt-5 font-bold">{phase}</h3>
+              </Tilt>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* BENEFITS */}
-      <section id="about" className="bg-blue-50/70 py-20">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid gap-10 md:grid-cols-3">
-            {benefits.map((benefit) => {
-              const Icon = benefit.icon;
+      {/* WORKFLOW: kartu menumpuk saat di-scroll */}
+      <section id="workflow" className="scroll-mt-20 py-24">
+        <div className="mx-auto max-w-4xl px-6">
+          <Heading title="How it works" text="Three steps from an empty project to a complete report." />
+          {steps.map(([title, text], i) => (
+            <div key={title} style={{ top: 110 + i * 24 }} className="sticky mb-8 rounded-3xl border border-blue-100 bg-white p-8 shadow-2xl shadow-blue-200/50 md:p-12">
+              <span className="font-bold text-blue-600">Step {i + 1}</span>
+              <h3 className="mt-3 text-2xl font-extrabold text-slate-950 md:text-3xl">{title}</h3>
+              <p className="mt-3 leading-8 text-slate-600">{text}</p>
+              <CheckCircle2 className="mt-6 text-blue-600" size={28} />
+            </div>
+          ))}
+        </div>
+      </section>
 
-              return (
-                <div key={benefit.title} className="flex gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
-                    <Icon size={23} className="text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-800">
-                      {benefit.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      {benefit.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-20 bg-slate-50 py-24">
+        <div className="mx-auto max-w-3xl px-6">
+          <Heading title="Common questions" text="The basics before you start your first project." />
+          {faqs.map(([q, a], i) => (
+            <div key={q} className="mb-4 rounded-2xl border border-slate-200 bg-white">
+              <button onClick={() => setFaq(faq === i ? null : i)} aria-expanded={faq === i} className="flex w-full items-center justify-between gap-4 p-6 text-left font-bold">
+                {q}
+                <ChevronDown className={`shrink-0 text-blue-600 transition ${faq === i ? "rotate-180" : ""}`} />
+              </button>
+              {faq === i && <p className="px-6 pb-6 text-slate-600">{a}</p>}
+            </div>
+          ))}
         </div>
       </section>
 
       {/* CTA */}
       <section className="px-6 py-24">
-        <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-blue-600 px-8 py-16 text-center shadow-2xl shadow-blue-200 md:px-16">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
-            <BookOpenCheck size={28} className="text-white" />
-          </div>
-          <h2 className="mx-auto mt-7 max-w-2xl text-3xl font-bold leading-tight text-white md:text-4xl">
-            Start Documenting Your Development Journey.
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-blue-100">
-            Every idea, every line of code, every challenge, and
-            every improvement deserves to be documented.
-          </p>
-          <Link
-            href="#features"
-            className="mt-9 inline-flex items-center gap-3 rounded-xl bg-white px-7 py-4 text-sm font-bold text-blue-700 transition hover:bg-blue-50"
-          >
-            Discover TA Notes
-            <ArrowRight size={18} />
-          </Link>
-        </div>
+        <Tilt className="mx-auto max-w-5xl rounded-[2rem] bg-gradient-to-br from-blue-600 to-indigo-800 px-8 py-20 text-center text-white shadow-[0_18px_0_#172554]">
+          <h2 className="text-3xl font-extrabold [transform:translateZ(50px)] md:text-5xl">Start documenting your development journey</h2>
+          <p className="mx-auto mt-5 max-w-xl leading-7 text-blue-100">Every idea, challenge, and improvement deserves to be recorded.</p>
+          <Link href="/dashboard" className={`${button} mt-9 bg-white text-blue-800 shadow-[0_6px_0_#93c5fd]`}>Open Workspace</Link>
+        </Tilt>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-6 py-9 md:flex-row lg:px-10">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-blue-50 p-2">
-              <BookOpenCheck size={19} className="text-blue-600" />
-            </div>
-            <div>
-              <p className="font-bold text-slate-800">TA Notes</p>
-              <p className="text-xs text-slate-400">
-                Project Documentation Workspace
-              </p>
-            </div>
-          </div>
-
-          <p className="text-xs text-slate-400">
-            Document your process. Understand your progress.
-          </p>
-
-          <p className="text-xs text-slate-400">
-            © 2026 TA Notes. All rights reserved.
-          </p>
+      <footer className="border-t border-slate-200 py-10">
+        <div className={`${wrap} flex flex-col items-center justify-between gap-4 text-sm text-slate-500 md:flex-row`}>
+          <p className="font-bold text-slate-900">TA Notes</p>
+          <p>Document your process. Understand your progress.</p>
+          <p>© 2026 TA Notes. All rights reserved.</p>
         </div>
       </footer>
     </main>
