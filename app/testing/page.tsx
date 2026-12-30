@@ -944,6 +944,7 @@ filter:drop-shadow(0 1px 0 rgba(0,0,0,.35)) drop-shadow(0 2px 0 rgba(0,0,0,.25))
 .bce .card h3{font-size:1.45rem;margin-bottom:8px;transform:translateZ(30px)}
 .bce .card p{color:#a9d9e4;transform:translateZ(14px)}
 
+
 /* gallery */
 .bce #gal{background:radial-gradient(ellipse at 50% 100%,#0a5c80,#031a2b 70%);text-align:center;overflow:hidden}
 .bce .stage{height:360px;perspective:1300px;margin:30px 0 20px;touch-action:pan-y;user-select:none}
